@@ -9,8 +9,15 @@ jobs:
         with:
           distribution: temurin
           java-version: 21
-      - run: chmod +x gradlew && ./gradlew build
+      - name: Find project and build
+        run: |
+          for z in *.zip; do [ -f "$z" ] && unzip -oq "$z" -d unzipped; done
+          g=$(find . -name gradlew -type f | head -n 1)
+          if [ -z "$g" ]; then echo "error: gradlew is not in this repository. Files found:"; find . -not -path './.git*'; exit 1; fi
+          cd "$(dirname "$g")"
+          chmod +x gradlew
+          ./gradlew build
       - uses: actions/upload-artifact@v4
         with:
           name: BlockPhone
-          path: build/libs/*.jar
+          path: '**/build/libs/*.jar'
